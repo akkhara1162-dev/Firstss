@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ระบบคำนวณต้นทุนฟาร์มหมู</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Prompt',sans-serif;
+}
+
+body{
+    background: linear-gradient(135deg,#f4f7ff,#eef2ff);
+    padding:25px;
+    color:#1e293b;
+}
+
+.container{
+    max-width:1400px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:25px;
+    color:#0f172a;
+    font-size:36px;
+}
+
+.card{
+    background:#fff;
+    border-radius:20px;
+    padding:25px;
+    margin-bottom:25px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+}
+
+.card h2{
+    margin-bottom:20px;
+    color:#1d4ed8;
+    font-size:24px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:15px;
+}
+
+.input-group{
+    display:flex;
+    flex-direction:column;
+}
+
+label{
+    margin-bottom:6px;
+    font-size:14px;
+    color:#475569;
+}
+
+input{
+    padding:12px;
+    border-radius:12px;
+    border:1px solid #cbd5e1;
+    font-size:16px;
+    transition:0.2s;
+}
+
+input:focus{
+    border-color:#2563eb;
+    outline:none;
+    box-shadow:0 0 0 4px rgba(37,99,235,0.15);
+}
+
+.summary-box{
+    background:linear-gradient(135deg,#2563eb,#1e40af);
+    color:white;
+    border-radius:20px;
+    padding:25px;
+    margin-top:20px;
+}
+
+.summary-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+}
+
+.summary-item{
+    background:rgba(255,255,255,0.15);
+    padding:18px;
+    border-radius:16px;
+}
+
+.summary-item h3{
+    font-size:16px;
+    margin-bottom:10px;
+}
+
+.summary-item p{
+    font-size:28px;
+    font-weight:bold;
+}
+
+.table-wrapper{
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:900px;
+}
+
+th{
+    background:#2563eb;
+    color:white;
+    padding:14px;
+    font-size:14px;
+}
+
+td{
+    border-bottom:1px solid #e2e8f0;
+    padding:10px;
+}
+
+td input{
+    width:100%;
+}
+
+tfoot td{
+    background:#f1f5f9;
+    font-weight:bold;
+}
+
+.profit{
+    color:#22c55e;
+}
+
+.loss{
+    color:#ef4444;
+}
+
+.big-result{
+    text-align:center;
+    padding:30px;
+    border-radius:20px;
+    font-size:40px;
+    font-weight:bold;
+    margin-top:25px;
+}
+
+.green-bg{
+    background:#dcfce7;
+    color:#15803d;
+}
+
+.red-bg{
+    background:#fee2e2;
+    color:#b91c1c;
+}
+
+@media(max-width:768px){
+    h1{
+        font-size:28px;
+    }
+
+    .big-result{
+        font-size:28px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>🐷 ระบบคำนวณต้นทุนฟาร์มหมู</h1>
+
+<!-- หัวข้อ 1 -->
+<div class="card">
+    <h2>1. ต้นทุนลูกหมู</h2>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>เกรด</th>
+                    <th>จำนวน</th>
+                    <th>ราคา/ตัว</th>
+                    <th>รวม</th>
+                </tr>
+            </thead>
+
+            <tbody id="pigletBody"></tbody>
+
+            <tfoot>
+                <tr>
+                    <td colspan="1">รวมทั้งหมด</td>
+                    <td id="totalPigletQty">0</td>
+                    <td></td>
+                    <td id="totalPigletCost">0.00</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- หัวข้อ 2 -->
+<div class="card">
+    <h2>2. ต้นทุนอาหาร</h2>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ประเภทอาหาร</th>
+                    <th>จำนวน</th>
+                    <th>ราคา</th>
+                    <th>รวม</th>
+                </tr>
+            </thead>
+
+            <tbody id="feedBody"></tbody>
+
+            <tfoot>
+                <tr>
+                    <td colspan="3">รวมต้นทุนอาหาร</td>
+                    <td id="totalFeedCost">0.00</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- หัวข้อ 3 -->
+<div class="card">
+    <h2>3. ค่ายา</h2>
+
+    <div class="grid">
+        <div class="input-group">
+            <label>ค่ายารวม</label>
+            <input type="number" id="medicineCost" value="0">
+        </div>
+    </div>
+</div>
+
+<!-- หัวข้อ 4 -->
+<div class="card">
+    <h2>4. สรุปต้นทุนทั้งหมด</h2>
+
+    <div class="summary-box">
+        <div class="summary-grid">
+
+            <div class="summary-item">
+                <h3>ต้นทุนลูกหมู</h3>
+                <p id="sumPiglet">0.00</p>
+            </div>
+
+            <div class="summary-item">
+                <h3>ต้นทุนอาหาร</h3>
+                <p id="sumFeed">0.00</p>
+            </div>
+
+            <div class="summary-item">
+                <h3>ค่ายา</h3>
+                <p id="sumMedicine">0.00</p>
+            </div>
+
+            <div class="summary-item">
+                <h3>รวมต้นทุนทั้งหมด</h3>
+                <p id="grandTotalCost">0.00</p>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- หัวข้อ 5 -->
+<div class="card">
+    <h2>5. รายได้จากการขายหมู</h2>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ลำดับ</th>
+                    <th>จำนวนตัว</th>
+                    <th>น้ำหนักรวม (กก.)</th>
+                    <th>ราคา/กก.</th>
+                    <th>รายได้</th>
+                </tr>
+            </thead>
+
+            <tbody id="saleBody"></tbody>
+
+            <tfoot>
+                <tr>
+                    <td colspan="4">รวมรายได้ทั้งหมด</td>
+                    <td id="totalRevenue">0.00</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- หัวข้อ 6 -->
+<div class="card">
+    <h2>6. กำไร / ขาดทุน</h2>
+
+    <div id="profitBox" class="big-result green-bg">
+        0.00 บาท
+    </div>
+</div>
+
+</div>
+
+<script>
+const pigletGrades = ['A','B','C','X','Z'];
+const feedTypes = ['411V','412V','412VS','413W','413WS','414V','414VS'];
+
+const pigletBody = document.getElementById('pigletBody');
+const feedBody = document.getElementById('feedBody');
+const saleBody = document.getElementById('saleBody');
+
+function formatNumber(num){
+    return Number(num).toLocaleString('th-TH',{
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+    });
+}
+
+function createPigletRows(){
+    pigletGrades.forEach(g=>{
+        pigletBody.innerHTML += `
+        <tr>
+            <td>${g}</td>
+            <td><input type="number" class="pigletQty" value="0"></td>
+            <td><input type="number" class="pigletPrice" value="0"></td>
+            <td class="pigletTotal">0.00</td>
+        </tr>`;
+    });
+}
+
+function createFeedRows(){
+    feedTypes.forEach(f=>{
+        feedBody.innerHTML += `
+        <tr>
+            <td>${f}</td>
+            <td><input type="number" class="feedQty" value="0"></td>
+            <td><input type="number" class="feedPrice" value="0"></td>
+            <td class="feedTotal">0.00</td>
+        </tr>`;
+    });
+}
+
+function createSaleRows(){
+    for(let i=1;i<=20;i++){
+        saleBody.innerHTML += `
+        <tr>
+            <td>${i}</td>
+            <td><input type="number" class="saleQty" value="0"></td>
+            <td><input type="number" class="saleWeight" value="0"></td>
+            <td><input type="number" class="salePrice" value="0"></td>
+            <td class="saleTotal">0.00</td>
+        </tr>`;
+    }
+}
+
+createPigletRows();
+createFeedRows();
+createSaleRows();
+
+function calculate(){
+
+    // ลูกหมู
+    let totalPigletQty = 0;
+    let totalPigletCost = 0;
+
+    document.querySelectorAll('#pigletBody tr').forEach(row=>{
+        const qty = Number(row.querySelector('.pigletQty').value) || 0;
+        const price = Number(row.querySelector('.pigletPrice').value) || 0;
+        const total = qty * price;
+
+        row.querySelector('.pigletTotal').innerText = formatNumber(total);
+
+        totalPigletQty += qty;
+        totalPigletCost += total;
+    });
+
+    document.getElementById('totalPigletQty').innerText = totalPigletQty;
+    document.getElementById('totalPigletCost').innerText = formatNumber(totalPigletCost);
+
+    // อาหาร
+    let totalFeedCost = 0;
+
+    document.querySelectorAll('#feedBody tr').forEach(row=>{
+        const qty = Number(row.querySelector('.feedQty').value) || 0;
+        const price = Number(row.querySelector('.feedPrice').value) || 0;
+
+        const total = qty * price;
+
+        row.querySelector('.feedTotal').innerText = formatNumber(total);
+
+        totalFeedCost += total;
+    });
+
+    document.getElementById('totalFeedCost').innerText = formatNumber(totalFeedCost);
+
+    // ค่ายา
+    const medicine = Number(document.getElementById('medicineCost').value) || 0;
+
+    // รวมต้นทุน
+    const grandCost = totalPigletCost + totalFeedCost + medicine;
+
+    document.getElementById('sumPiglet').innerText = formatNumber(totalPigletCost);
+    document.getElementById('sumFeed').innerText = formatNumber(totalFeedCost);
+    document.getElementById('sumMedicine').innerText = formatNumber(medicine);
+    document.getElementById('grandTotalCost').innerText = formatNumber(grandCost);
+
+    // รายได้
+    let totalRevenue = 0;
+
+    document.querySelectorAll('#saleBody tr').forEach(row=>{
+
+        const weight = Number(row.querySelector('.saleWeight').value) || 0;
+        const price = Number(row.querySelector('.salePrice').value) || 0;
+
+        const total = weight * price;
+
+        row.querySelector('.saleTotal').innerText = formatNumber(total);
+
+        totalRevenue += total;
+    });
+
+    document.getElementById('totalRevenue').innerText = formatNumber(totalRevenue);
+
+    // กำไร / ขาดทุน
+    const profit = totalRevenue - grandCost;
+
+    const profitBox = document.getElementById('profitBox');
+
+    profitBox.innerText = formatNumber(profit) + ' บาท';
+
+    if(profit >= 0){
+        profitBox.classList.remove('red-bg');
+        profitBox.classList.add('green-bg');
+    }else{
+        profitBox.classList.remove('green-bg');
+        profitBox.classList.add('red-bg');
+    }
+}
+
+document.addEventListener('input',calculate);
+
+calculate();
+</script>
+
+</body>
+</html>
